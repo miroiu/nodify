@@ -523,6 +523,12 @@ namespace Nodify
             IList? selected = SelectedItems;
             if (selected != null)
             {
+                IList removed = e.RemovedItems;
+                for (var i = 0; i < removed.Count; i++)
+                {
+                    selected.Remove(removed[i]);
+                }
+
                 IList added = e.AddedItems;
                 for (var i = 0; i < added.Count; i++)
                 {
@@ -531,12 +537,6 @@ namespace Nodify
                     {
                         selected.Add(added[i]);
                     }
-                }
-
-                IList removed = e.RemovedItems;
-                for (var i = 0; i < removed.Count; i++)
-                {
-                    selected.Remove(removed[i]);
                 }
             }
         }
