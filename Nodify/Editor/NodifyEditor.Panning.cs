@@ -1,6 +1,7 @@
 ﻿using Nodify.Interactivity;
 using System;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -14,6 +15,7 @@ namespace Nodify
         public static readonly DependencyProperty AutoPanEdgeDistanceProperty = DependencyProperty.Register(nameof(AutoPanEdgeDistance), typeof(double), typeof(NodifyEditor), new FrameworkPropertyMetadata(15d));
         public static readonly DependencyProperty DisableAutoPanningProperty = DependencyProperty.Register(nameof(DisableAutoPanning), typeof(bool), typeof(NodifyEditor), new FrameworkPropertyMetadata(BoxValue.False, OnDisableAutoPanningChanged));
         public static readonly DependencyProperty DisablePanningProperty = DependencyProperty.Register(nameof(DisablePanning), typeof(bool), typeof(NodifyEditor), new FrameworkPropertyMetadata(BoxValue.False, OnDisablePanningChanged));
+        public static readonly DependencyProperty AllowsAutoPanningProperty = DependencyProperty.RegisterAttached("AllowsAutoPanning", typeof(bool), typeof(NodifyEditor), new FrameworkPropertyMetadata(BoxValue.False));
 
         protected static readonly DependencyPropertyKey IsPanningPropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsPanning), typeof(bool), typeof(NodifyEditor), new FrameworkPropertyMetadata(BoxValue.False));
         public static readonly DependencyProperty IsPanningProperty = IsPanningPropertyKey.DependencyProperty;
@@ -26,6 +28,23 @@ namespace Nodify
             var editor = (NodifyEditor)d;
             editor.OnDisableAutoPanningChanged(editor.DisableAutoPanning || editor.DisablePanning);
         }
+
+        /// <summary>
+        /// Gets whether the editor can auto-pan while the element holds the mouse.
+        /// </summary>
+        /// <param name="elem">The element that captures the mouse.</param>
+        /// <returns>True if the editor can auto-pan while the element holds the mouse.</returns>
+        public static bool GetAllowsAutoPanning(UIElement elem)
+            => (bool)elem.GetValue(AllowsAutoPanningProperty);
+
+        /// <summary>
+        /// Sets whether the editor can auto-pan while the element holds the mouse. Use it for custom interactions that
+        /// capture the mouse inside the editor, such as a resize handle in a node template.
+        /// </summary>
+        /// <param name="elem">The element that captures the mouse.</param>
+        /// <param name="value">True to let the editor auto-pan while the element holds the mouse.</param>
+        public static void SetAllowsAutoPanning(UIElement elem, bool value)
+            => elem.SetValue(AllowsAutoPanningProperty, value);
 
         /// <summary>
         /// Gets or sets whether panning should be disabled.
@@ -162,7 +181,7 @@ namespace Nodify
 
         private void HandleAutoPanning(object? sender, EventArgs e)
         {
-            if (!IsPanning && IsMouseCaptureWithin)
+            if (!IsPanning && CanStartAutoPanning())
             {
                 Point mousePosition = Mouse.GetPosition(this);
                 double edgeDistance = AutoPanEdgeDistance;
@@ -195,6 +214,24 @@ namespace Nodify
                 _autoPanningEventArgs.Source = this;
                 InputProcessor.ProcessEvent(_autoPanningEventArgs);
             }
+        }
+
+        /// <summary>
+        /// Determines whether the editor can auto-pan, which it does only while the mouse is captured by one of its own
+        /// interactions (selecting, dragging items, connecting, resizing a <see cref="GroupingNode"/>), or by an element
+        /// inside it that has <see cref="AllowsAutoPanningProperty"/> set to true.
+        /// </summary>
+        /// <remarks>Override to allow auto-panning for custom interactions that capture the mouse.</remarks>
+        /// <returns>True if the editor can auto-pan.</returns>
+        protected virtual bool CanStartAutoPanning()
+        {
+            var captured = Mouse.Captured;
+            return IsMouseCaptureWithin && (
+                captured == this ||
+                captured is ItemContainer item && item.Editor == this ||
+                captured is Connector connector && connector.Editor == this ||
+                captured is Thumb thumb && thumb.TemplatedParent is GroupingNode node && node.Editor == this ||
+                captured is UIElement elem && GetAllowsAutoPanning(elem) && elem.GetParentOfType<NodifyEditor>() == this);
         }
 
         /// <summary>
