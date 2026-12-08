@@ -69,6 +69,14 @@ While panning, the `IsPanning` dependency property will be set to `true` and the
 
 Automatic panning is also enabled by default and can be disabled by setting the `DisableAutoPanning` dependency property to `true`. The behavior is to pan the viewport when selecting or dragging a selection or a pending connection near the edges of the viewport.
 
+Auto panning happens only while one of the editor's own interactions holds the mouse: selecting, cutting, pushing items, dragging items, connecting or resizing a `GroupingNode`. Controls inside a node that capture the mouse, such as a popup, a scrollbar or a text box, don't trigger it. To let a custom element that captures the mouse (for example, a resize handle in a node template) auto-pan the editor, set the `NodifyEditor.AllowsAutoPanning` attached property to `true` on it:
+
+```xml
+<Thumb nodify:NodifyEditor.AllowsAutoPanning="True" />
+```
+
+For more control, override the `CanStartAutoPanning` method in a class derived from `NodifyEditor`.
+
 The auto panning speed can be changed using the `AutoPanSpeed` dependency property and the distance from the edge to trigger the panning can be changed using the `AutoPanEdgeDistance` dependency property.
 
 Panning can also be used in combination with selecting and zooming while auto panning can be used with both selecting and zooming and also with dragging a selection or a pending connection.

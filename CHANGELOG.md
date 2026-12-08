@@ -3,8 +3,10 @@
 #### **In development**
 
 > - Breaking Changes:
+>	- NodifyEditor auto-pans only while one of its own interactions or an element with AllowsAutoPanning set to true holds the mouse, instead of any element inside it
 > - Features:
 >	- Added CanStartAutoPanning virtual method to NodifyEditor to customize when auto-panning can happen
+>	- Added AllowsAutoPanning attached property to NodifyEditor to let custom elements that capture the mouse auto-pan the editor
 > - Bugfixes:
 >	- Fixed grid snapping rounding towards zero instead of down for negative coordinates, which snapped items near the origin onto the same location
 >	- Fixed Connection to halve the bezier control points of both ends when the source and target orientations are different
