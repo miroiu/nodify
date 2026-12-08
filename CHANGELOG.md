@@ -12,6 +12,7 @@
 >	- Fixed BaseConnection filling the text background with the Stroke brush instead of the TextBackground brush
 >	- Fixed CircuitConnection.AngleProperty being registered with LineConnection as the owner type
 >	- Fixed NodifyEditor.SelectedItems and NodifyEditor.SelectedConnections throwing an exception in some situations
+>	- Fixed NodifyEditor throwing a NullReferenceException when restoring keyboard focus to an element whose window was closed
 
 #### **Version 7.3.0**
 
