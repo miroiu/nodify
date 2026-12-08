@@ -6,6 +6,7 @@
 > - Features:
 >	- Added CanStartAutoPanning virtual method to NodifyEditor to customize when auto-panning can happen
 > - Bugfixes:
+>	- Fixed grid snapping rounding towards zero instead of down for negative coordinates, which snapped items near the origin onto the same location
 >	- Fixed Connection to halve the bezier control points of both ends when the source and target orientations are different
 >	- Fixed connections disappearing when using ConnectionOffsetMode.Rectangle with a zero width or height offset
 >	- Fixed Rectangle, Circle and Edge offset modes pointing in the wrong direction for vertical connections
@@ -14,6 +15,8 @@
 >	- Fixed BaseConnection throwing on render when its container was focused before the connection had an adorner layer
 >	- Fixed NodifyEditor drawing the graph away from its ViewportLocation when ViewportZoom changed without the location changing
 >	- Fixed NodifyEditor auto-panning while a control inside a node, such as a popup, scrollbar or button, holds the mouse
+>	- Fixed NodifyEditor.SelectedItems and NodifyEditor.SelectedConnections throwing an exception in some situations
+>	- Fixed NodifyEditor throwing a NullReferenceException when restoring keyboard focus to an element whose window was closed
 
 #### **Version 7.3.0**
 

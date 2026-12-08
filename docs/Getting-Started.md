@@ -1,26 +1,40 @@
-It is _important_ to understand how components are named and what's their role in the visual tree of the editor to understand the code and the documentation.
+This page explains the terms used in the rest of the documentation, then builds a small editor step by step: nodes, connections between them, and a background grid. Read the first two sections even if you skip the example: the other pages assume you know what an editor, an item container, a connector and a pending connection are.
+
+## Table of contents
+
+- [Hierarchy and terminology](#hierarchy-and-terminology)
+- [Content layers](#content-layers)
+- [Using an existing theme](#using-an-existing-theme)
+- [A minimal example](#a-minimal-example)
+  - [Adding nodes](#adding-nodes)
+  - [Connecting nodes](#connecting-nodes)
+  - [Materializing pending connections](#materializing-pending-connections)
+  - [Removing connections](#removing-connections)
+  - [Controlling node location](#controlling-node-location)
+- [Drawing a grid](#drawing-a-grid)
+- [Next steps](#next-steps)
 
 ## Hierarchy and terminology
 
 The root component is an [editor](Editor-Overview) which holds [nodes](Nodes-Overview) and [connections](Connections-Overview) together with a few additional UI elements such as a [selection rectangle](Editor-Overview#selecting) and a [pending connection](Connections-Overview#pending-connection) in order to make the editor interactive.
 
-Nodes are containers for [connectors](Connectors-Overview) or the node itself can be a connector (e.g. [State Node](Nodes-Overview#4-the-statenode-control)).
+Nodes are containers for [connectors](Connectors-Overview) or the node itself can be a connector (e.g. [State Node](Nodes-Overview#statenode)).
 
 Connectors can create pending connections that can become real connections when completed.
 
 _A picture is worth a thousand words_
 
-![nodes-hierarchy](https://user-images.githubusercontent.com/12727904/192028123-e2847f29-6517-4731-8672-f5d8356dead0.png)
+![nodes-hierarchy](images/getting-started-hierarchy.png)
 
-## Content Layers
+## Content layers
 
-You may wonder how a node can be a connector itself and still behave like a normal node. The editor contains three big layers which help solve this problem:
+You may wonder how a node can be a connector itself and still behave like a normal node. The editor draws its content in three separate layers:
 
-1. The items layer (`NodifyEditor.ItemsSource`) - here, each control is wrapped inside an [Item Container](ItemContainer-Overview) making it selectable, draggable, etc and it is possible to have any control rendered (e.g a connector, a text block).
-2. The connections layer (`NodifyEditor.Connections`) - this is where all the [connections](Connections-Overview) coexist and are rendered behind the items layer by default
-3. The decorators layer (`NodifyEditor.Decorators`) - here, each control is given a location inside the graph
+1. The items layer (`NodifyEditor.ItemsSource`): each item is wrapped in an [item container](ItemContainer-Overview), which makes it selectable and draggable. The item itself can be any control, for example a connector or a text block.
+2. The connections layer (`NodifyEditor.Connections`): all the [connections](Connections-Overview). It is drawn behind the items layer by default.
+3. The decorators layer (`NodifyEditor.Decorators`): [decorators](Decorators-Overview) are controls placed at a location in the graph, on top of the items, that can't be selected or dragged.
 
-Having those layers separated enables the possibility of asynchronously loading each one of them.
+Because the layers are separate, each one can be loaded on its own, for example asynchronously.
 
 ## Using an existing theme
 
@@ -50,7 +64,8 @@ For custom themes, color overrides, and runtime theme switching, see [Theming](T
 
 Import the `nodify` namespace: `xmlns:nodify="https://miroiu.github.io/nodify"` or `xmlns:nodify="clr-namespace:Nodify;assembly=Nodify"` in your file and create an instance of the editor `<nodify:NodifyEditor />`. If you start the application, you will see an empty space where you can create a selection rectangle.
 
-> Tip: Drag the selection rectangle near the edge of the editor area and the screen will automatically move in that direction.
+> [!TIP]
+> Drag the selection rectangle near the edge of the editor area and the screen will automatically move in that direction.
 
 ### Adding nodes
 
@@ -223,7 +238,8 @@ public class EditorViewModel
 
 Then update the `ConnectorViewModel` to have an `Anchor` point that the connection can attach to. (This needs to be reactive, so we're gonna implement INotifyPropertyChanged in the view model).
 
-> Note: The `Point` type must be from System.Windows.
+> [!NOTE]
+> The `Point` type must be `System.Windows.Point`.
 
 ```csharp
 public class ConnectorViewModel : INotifyPropertyChanged
@@ -281,6 +297,8 @@ And bind the connections to the view and let them use our `ConnectorViewModel`'s
 ```
 
 If you start the application now, you'll see that there is a connection and if you drag the nodes around, it will follow them.
+
+![The Welcome node's Out connector connected to the In connector of the To Nodify node](images/getting-started-minimal-example.png)
 
 Now let's add the `IsConnected` property to the `ConnectorViewModel` so we can set it whenever it is truly connected or not. And update the `ConnectionViewModel` to connect them automatically on construction.
 
@@ -340,7 +358,28 @@ IsConnected="{Binding IsConnected}"
 
 The [PendingConnection](Connections-Overview#pending-connection) starts from a `Source` and will be completed when dropped on a `Target`. The source is _always_ a connector, and the target can be a [Connector](Connectors-Overview), an [ItemContainer](ItemContainer-Overview) or `null` otherwise. We will only care about other connectors for now. When the connection starts, the `StartedCommand` is executed which receives the `Source` as the parameter. When the connection completes, the `CompletedCommand` is executed which receives the `Target` as the parameter.
 
-To create the commands we need an implementation of `ICommand`. I will use the following generic implementation:
+The code below follows this flow:
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Connector as Source connector
+    participant Pending as PendingConnection
+    participant PendingVM as PendingConnectionViewModel
+    participant EditorVM as EditorViewModel
+    participant Editor as NodifyEditor
+    User->>Connector: Press and drag
+    Connector->>Pending: Starts the pending connection
+    Pending->>PendingVM: StartedCommand(Source)
+    User->>Pending: Drop on a connector
+    Pending->>PendingVM: CompletedCommand(Target)
+    PendingVM->>EditorVM: Connect(source, target)
+    EditorVM->>EditorVM: Connections.Add(new ConnectionViewModel)
+    EditorVM-->>Editor: Connections collection changed
+    Editor->>Editor: Draws the connection with the ConnectionTemplate
+```
+
+To create the commands we need an implementation of `ICommand`. This page uses the following generic one (any MVVM library has a similar class):
 
 ```csharp
 public class DelegateCommand<T> : ICommand
@@ -528,7 +567,8 @@ And bind it to the view.
 </nodify:NodifyEditor>
 ```
 
-> Note: I used the `ItemContainerStyle` to bind the location of the node. Please check out the [ItemContainer overview](ItemContainer-Overview) for more info.
+> [!NOTE]
+> The `ItemContainerStyle` is used here because `Location` is a property of the `ItemContainer` that wraps each node, not of the node itself. See the [ItemContainer overview](ItemContainer-Overview) for more.
 
 Now you can set the location of the nodes when constructed.
 
@@ -540,7 +580,8 @@ Because the grid we are drawing is made of lines and is not filled, the `Backgro
 
 Use the `ViewportTransform` dependency property to have the grid move with the view.
 
-> Note: The example uses static resources which are provided by the selected theme in `App.xaml`.
+> [!NOTE]
+> The example uses static resources which are provided by the selected theme in `App.xaml`.
 
 ```xml
 <Window x:Class="MyProject.MainWindow"
@@ -585,4 +626,16 @@ Use the `ViewportTransform` dependency property to have the grid move with the v
 </Window>
 ```
 
-> Tip: Right-click and drag the screen around to move the view and use the mouse wheel to zoom in and out.
+> [!TIP]
+> Right-click and drag the screen around to move the view and use the mouse wheel to zoom in and out.
+
+## Next steps
+
+You now have a working editor. From here:
+
+- Style your nodes, or use the other built-in nodes: [Nodes overview](Nodes-Overview).
+- Bind the selection and size of nodes, and react to dragging: [ItemContainer overview](ItemContainer-Overview).
+- Change the shape of connections, add arrows or labels: [Connections overview](Connections-Overview).
+- Handle connector events and disconnecting: [Connectors overview](Connectors-Overview).
+- Add undo and redo: [Undo and redo](Undo-Redo).
+- See complete apps: the [example applications](Home#application-examples).
