@@ -30,16 +30,16 @@ namespace Nodify.Interactivity
             if (_previousFocusedElement.TryGetTarget(out var prevTarget)
                 && _previousFocusNavigationDirection.HasValue
                 && request.FocusNavigationDirection.IsOppositeOf(_previousFocusNavigationDirection.Value)
-                && prevTarget!.Focus())
+                && TryFocus(prevTarget!))
             {
                 _previousFocusNavigationDirection = request.FocusNavigationDirection;
                 _previousFocusedElement.SetTarget(currentTarget);
                 _lastFocusedElement.SetTarget(prevTarget);
 
-                _onFocus(prevTarget);
+                _onFocus(prevTarget!);
                 return true;
             }
-            else if (findNext(currentTarget, request, out var nextTarget) && nextTarget!.Element.Focus())
+            else if (findNext(currentTarget, request, out var nextTarget) && TryFocus(nextTarget!.Element))
             {
                 _previousFocusNavigationDirection = request.FocusNavigationDirection;
                 _previousFocusedElement.SetTarget(currentTarget);
@@ -61,7 +61,7 @@ namespace Nodify.Interactivity
                     return true;
                 }
 
-                if (lastTarget.Focus())
+                if (TryFocus(lastTarget))
                 {
                     _onFocus.Invoke(lastTarget);
                     return true;
@@ -69,6 +69,12 @@ namespace Nodify.Interactivity
             }
 
             return false;
+        }
+
+        private static bool TryFocus(UIElement element)
+        {
+            var source = PresentationSource.FromVisual(element);
+            return source is { IsDisposed: false } && element.Focus();
         }
     }
 }
