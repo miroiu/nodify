@@ -153,8 +153,8 @@ The `MaxViewportOffset` property is used to restrict how far the viewport can be
 The `ResizeToViewport` property changes the resizing behavior of the minimap.
 If `true`, the minimap will resize to always display the viewport alongside the items.
 
-![scale-with-viewport](https://github.com/user-attachments/assets/7a8887bf-f3f4-44d7-8311-6d9ba7869d78)
+![scale-with-viewport](images/minimap-scale-with-viewport.gif)
 
 If `false`, the minimap will resize to only include the items, allowing the viewport to go out of bounds.
 
-![viewport-out-of-bounds](https://github.com/user-attachments/assets/5d3b388e-8e40-4bfe-af3b-4c12fb47548d)
+![viewport-out-of-bounds](images/minimap-viewport-out-of-bounds.gif)

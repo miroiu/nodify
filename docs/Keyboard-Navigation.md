@@ -60,6 +60,8 @@ The step used when moving nodes or panning with the arrow keys is `NodifyEditor.
 - **Inside a node**: `Tab` cycles through the focusable elements inside the focused node, such as connectors and text boxes. `Ctrl+Tab` moves focus back to the node.
 - **Out of the editor**: `Tab` from a node moves focus to the next control outside the editor.
 
+![Arrow keys moving focus between nodes, then Ctrl and the bracket keys switching to the connections layer and back](images/keyboard-moving-focus.gif)
+
 Arrow keys only navigate when focus is on the editor or on a container (node, connection or decorator). When a text box inside a node has focus, the arrow keys work as usual inside the text box.
 
 When a node or connection receives focus from the keyboard and `AutoPanOnNodeFocus` is `true`, the viewport pans to show it, keeping `BringIntoViewEdgeOffset` pixels from the edge.
@@ -76,6 +78,8 @@ editor.MoveFocus(FocusNavigationDirection.Right);
 2. Press `Space` to start a pending connection.
 3. Numbers (hot keys) appear on the connectors you can connect to. Press a number key (`1` to `9`, main keyboard or numeric keypad) to complete the connection to that connector.
 4. Press `Escape` to cancel.
+
+![Tab to a connector, hold Space to show the hot keys, and press a number to connect](images/keyboard-connecting.gif)
 
 The hot keys are shown for the connectors inside the viewport that are valid targets, nearest first. A target is valid when the completion command (`NodifyEditor.ConnectionCompletedCommand`, or `PendingConnection.CompletedCommand` if that is not set) can execute for it. If neither command is set, no hot keys are shown.
 

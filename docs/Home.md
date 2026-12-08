@@ -1,4 +1,4 @@
-![editor-interaction](https://user-images.githubusercontent.com/12727904/192004838-ec6dd997-5e64-4c01-940c-1cd1b8d27837.gif)
+![editor-interaction](images/home-editor-interaction.gif)
 
 # Welcome to Nodify!
 

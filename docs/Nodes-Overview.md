@@ -60,7 +60,7 @@ A `Node` has `Input` and `Output` connectors, and content between them.
 
 Use `HeaderTemplate` and `FooterTemplate` to customize the `Header` and the `Footer`, and `InputConnectorTemplate` and `OutputConnectorTemplate` to customize each item of the `Input` and `Output` collections.
 
-![Node](https://i.imgur.com/VwAYlX3.gif)
+![Node](images/nodes-node.gif)
 
 ### Layout and styling
 
@@ -76,6 +76,10 @@ A `Node` has three rows: the header, the body (inputs, content, outputs) and the
 | `ContentContainerStyle` | Body | A `Border` style for the body row (inputs, content and outputs). Not set by default |
 | `FooterContainerStyle` | Footer | A `Border` style for the footer (default: rounded bottom corners, padding `6,4`) |
 | `ContentPadding` | Content | Space around the content, which also separates it from the connectors (default `16,0,16,0`) |
+
+![The areas of a Node and the brushes that paint them](images/nodes-node-layout.png)
+
+The picture uses its own brushes to tell the areas apart; with the default theme the header, footer and background have similar colors.
 
 The default brushes come from the active [theme](Theming).
 
@@ -139,6 +143,8 @@ var view = CollectionViewSource.GetDefaultView(node.Input);
 view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ConnectorViewModel.Category)));
 ```
 
+![A node with its inputs grouped under Color and Surface headers](images/nodes-grouped-connectors.png)
+
 ## GroupingNode
 
 A `GroupingNode` can be resized, and it moves the nodes inside it when it is dragged by its `Header`.
@@ -199,7 +205,7 @@ Selecting the group by its header also selects the nodes inside it, so they move
 </nodify:GroupingNode>
 ```
 
-![Grouping Node](https://i.imgur.com/HYxt2cs.gif)
+![Grouping Node](images/nodes-grouping-node.gif)
 
 ## KnotNode
 
@@ -217,7 +223,7 @@ Use `ContentTemplate` to customize its `Content`.
 </nodify:NodifyEditor>
 ```
 
-![Knot Node](https://i.imgur.com/fMrEqY1.gif)
+![Knot Node](images/nodes-knot-node.gif)
 
 ## StateNode
 
@@ -235,7 +241,7 @@ A `StateNode` is a `Connector` itself: dragging it starts a [pending connection]
 
 Use `ContentTemplate` to customize its `Content`.
 
-![State Node](https://i.imgur.com/FrI2epL.gif)
+![State Node](images/nodes-state-node.gif)
 
 A `StateNode` is drawn as a ring around its content. Dragging the ring starts a connection; dragging the content moves the node.
 

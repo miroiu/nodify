@@ -210,7 +210,7 @@ Node input and node output are implementations of `Connector` with a `Header` th
                   Anchor="{Binding Anchor, Mode=OneWayToSource}" />
 ```
 
-![image](https://user-images.githubusercontent.com/12727904/192117525-a7e1b309-70d6-4ed7-bcd7-8210dbd680ce.png)
+![Horizontal connectors on a Node, and vertical connectors on a custom node with vertical connections](images/connectors-orientation.png)
 
 ### Connectors with different data types
 

@@ -53,7 +53,7 @@ For the connection style to change when intersecting with the cutting line, it's
 > [!WARNING]
 > Depending on the number of connections and the complexity of their geometry, this may have a great performance impact.
 
-![cutting](https://github.com/user-attachments/assets/22f705c8-3bf1-466b-8bbd-da007f30deb2)
+![cutting](images/cuttingline-cutting.gif)
 
 ## Custom connections
 

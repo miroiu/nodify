@@ -263,7 +263,7 @@ Items are drawn in the order they were added, so the last added node covers the 
 </nodify:NodifyEditor.ItemContainerStyle>
 ```
 
-![Bring the selected node to front](https://user-images.githubusercontent.com/12727904/230344477-145139c5-fe88-4e4f-8a6d-76725276aeb4.gif)
+![Bring the selected node to front](images/itemcontainer-bring-to-front.gif)
 
 A [`GroupingNode`](Nodes-Overview#groupingnode) sets the `Panel.ZIndex` of its container to its own `Panel.ZIndex` (`-1` by default) as a local value, which wins over the style trigger, so a selected group stays behind the nodes inside it.
 

@@ -24,7 +24,7 @@ Connectors can create pending connections that can become real connections when 
 
 _A picture is worth a thousand words_
 
-![nodes-hierarchy](https://user-images.githubusercontent.com/12727904/192028123-e2847f29-6517-4731-8672-f5d8356dead0.png)
+![nodes-hierarchy](images/getting-started-hierarchy.png)
 
 ## Content layers
 

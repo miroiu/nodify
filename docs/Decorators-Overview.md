@@ -65,6 +65,8 @@ public class EditorViewModel
 > [!TIP]
 > To attach a decorator to a node, update the decorator's `Location` when the node's location changes. The `Nodify.Shapes` example does this for the color toolbar shown above the selected shape (`Examples/Nodify.Shapes/Canvas/Decorators/ShapeToolbarViewModel.cs`).
 
+![A comment decorator kept above a node while the node moves](images/decorators-following-node.gif)
+
 ## Templates and styles
 
 | Property | Description |

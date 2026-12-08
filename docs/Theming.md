@@ -33,6 +33,8 @@ Merge one built-in theme in `App.xaml`.
 
 Use `Light.xaml` or `Nodify.xaml` when you want one of the other palettes.
 
+![The same graph in the Dark, Light and Nodify themes](images/theming-built-in-themes.png)
+
 ## Customizing an existing theme
 
 To keep the default templates and change only a few colors, merge your overrides after the selected built-in theme.

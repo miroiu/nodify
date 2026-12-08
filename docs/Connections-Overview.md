@@ -83,17 +83,15 @@ The `Direction` of a connection can have two values:
 
 - `Forward`
 
-![image](https://user-images.githubusercontent.com/12727904/192101918-af9b0da6-ecc8-48f7-bf4d-8f9fdd005153.png)
-![image](https://user-images.githubusercontent.com/12727904/192101959-2cb9a837-1642-4e96-b2ef-eea5502a587f.png)
+![image](images/connections-direction-forward-1.png)
+![image](images/connections-direction-forward-2.png)
 
 - `Backward`
 
-![image](https://user-images.githubusercontent.com/12727904/192101941-a00e23db-07ae-49ac-a907-72e35ef67877.png)
-![image](https://user-images.githubusercontent.com/12727904/192101977-1afd69f1-dab0-478e-9c3d-7d601486c289.png)
+![image](images/connections-direction-backward-1.png)
+![image](images/connections-direction-backward-2.png)
 
-The `SourceOffset` and the `TargetOffset` work together with `SourceOffsetMode` and `TargetOffsetMode` and will keep a distance from the anchor point:
-
-![image](https://user-images.githubusercontent.com/12727904/192102096-b20887d5-b7ba-450f-9cf3-7fa4086d9637.png)
+The `SourceOffset` and the `TargetOffset` work together with `SourceOffsetMode` and `TargetOffsetMode` and will keep a distance from the anchor point.
 
 `SourceOffset` and `TargetOffset` are of type `Size` (default `14, 0`). The `ConnectionOffsetMode` decides how the offset is applied:
 
@@ -104,6 +102,10 @@ The `SourceOffset` and the `TargetOffset` work together with `SourceOffsetMode` 
 | `Circle` | The end moves towards the other end, on an ellipse around the anchor with radii `Width` and `Height` (a circle if they are equal) |
 | `Rectangle` | The end moves towards the other end, to the edge of a rectangle around the anchor (`Width` and `Height` are half of its size). If `Width` or `Height` is 0, it behaves like `Edge` |
 | `Edge` | Each axis moves towards the other end by up to `Width` (X) and `Height` (Y), but never more than half the distance between the ends |
+
+In the animation below (a `LineConnection` with `Spacing` 0) the target moves around the source. The dots are the anchor points and the dashed outlines show the offset around them. `Static` shifts the ends the same way wherever the target is, so it suits graphs that flow from left to right. The other modes move the ends towards each other:
+
+![How each ConnectionOffsetMode places the ends while the target moves around the source](images/connections-offset-modes.gif)
 
 `SourceOrientation` and `TargetOrientation` (default `Horizontal`) tell the connection in which direction it leaves the source and enters the target. Set them to `Vertical` for connectors at the top or bottom of a node: the `Spacing`, the curve and the arrowhead are then oriented vertically, and the `Width` and `Height` of the offset are swapped. `StepConnection` sets them for you from `SourcePosition` and `TargetPosition`.
 
@@ -118,15 +120,15 @@ The `SourceOffset` and the `TargetOffset` work together with `SourceOffsetMode` 
                    TargetOffset="10,10" />
 ```
 
-Connections also have a `Spacing` which will make the connection break the angle at a certain distance from the `Source` and `Target` points:
+Connections also have a `Spacing` which will make the connection break the angle at a certain distance from the `Source` and `Target` points. The property defaults to `0`, but the built-in themes set it to `20` for `Connection` and `30` for `LineConnection`, `CircuitConnection` and `StepConnection`:
 
 - With spacing:
 
-![image](https://user-images.githubusercontent.com/12727904/192102286-9a79da8e-5e87-4f60-9e82-979bfabcd6f3.png)
+![image](images/connections-spacing-with.png)
 
 - Without spacing:
 
-![image](https://user-images.githubusercontent.com/12727904/192102302-4125b44a-dfad-4d9e-9131-efb7c17cefbe.png)
+![image](images/connections-spacing-without.png)
 
 ### Arrowheads
 
@@ -135,6 +137,8 @@ Connections also have a `Spacing` which will make the connection break the angle
 | `ArrowSize` | `8, 8` | Length (`Width`) and width (`Height`) of the arrowhead. If either value is 0, no arrowheads are drawn (this also hides the [directional arrows](#directional-arrows)) |
 | `ArrowEnds` | `End` | Where to draw arrowheads: `Start`, `End`, `Both` or `None` |
 | `ArrowShape` | `Arrowhead` | The shape: `Arrowhead` (triangle), `Ellipse` or `Rectangle` |
+
+![Connections with different arrowhead shapes and ends](images/connections-arrowheads.png)
 
 The arrowhead at the end points in the `Direction` of the connection; the one at the start points the other way. Arrowheads are outlined with `Stroke` and filled with `Fill` (the built-in styles set both to the same brush).
 
@@ -147,6 +151,8 @@ The arrowhead at the end points in the `Direction` of the connection; the one at
 ### Directional arrows
 
 Directional arrows are small arrowheads drawn along the wire, pointing in the direction of the connection. All built-in connections support them.
+
+![Three directional arrows moving along a connection](images/connections-directional-arrows.gif)
 
 | Property | Default | Description |
 | --- | --- | --- |
@@ -177,6 +183,8 @@ Set `Text` to show a label on the connection. It is drawn in the middle of the w
 | `TextBackground` | `null` | Fill of a rounded rectangle drawn behind the text. `null` draws no background |
 | `TextPadding` | `2` | Space between the text and the edge of the background |
 | `TextCornerRadius` | `0` | Corner radius of the background |
+
+![A connection label without a background, and with TextBackground, TextPadding and TextCornerRadius](images/connections-text.png)
 
 ```xml
 <nodify:Connection Text="{Binding Label}"
@@ -221,6 +229,10 @@ The outline is also part of the hit area of the connection. Use a `Transparent` 
 <nodify:Connection Style="{StaticResource ConnectionOutlineStyle}" ... />
 ```
 
+With this style, a connection looks the same as without an outline until it is hovered or selected:
+
+![A connection with a transparent outline, and the same connection hovered or selected](images/connections-outline.png)
+
 > [!NOTE]
 > An implicit style (without `x:Key`) for `BaseConnection` is not applied to `Connection`, `LineConnection` and the others, because WPF matches implicit styles by the exact type. Give the style a key, as above, or write one implicit style per connection type.
 
@@ -230,6 +242,8 @@ The outline is also part of the hit area of the connection. Use a `Transparent` 
 | --- | --- | --- | --- | --- |
 | Split | Double click | `Split` | `SplitCommand` | The split location (`Point`) |
 | Remove | `Alt` + left click | `Disconnect` | `DisconnectCommand` | none (`null`) |
+
+![Double-clicking a connection splits it with a knot node; Alt + click removes the other connection](images/connections-split-remove.gif)
 
 Both events are bubbling routed events with `ConnectionEventArgs`:
 
@@ -249,27 +263,27 @@ You can do the same from code with `SplitAtLocation(Point)` and `Remove()`. They
 
 The `Connection` control draws a bezier curve between `Source` and `Target`.
 
-![image](https://user-images.githubusercontent.com/12727904/192115259-2fe56a68-b3e4-4f5d-aa5c-5ab83e84a84d.png)
+![Two bezier connections between a Vector node and a Length node](images/connections-bezier.png)
 
 ## Line connection
 
 A `LineConnection` is a straight line from `Source` to `Target`.
 
-![image](https://user-images.githubusercontent.com/12727904/192115137-d8d2145b-a769-4ee9-b4e0-8a362c94e9e7.png)
+`CornerRadius` (default `5`) rounds the bends between the line segments. On a `LineConnection` the bends only exist when `Spacing` is greater than 0 (the themes set it to `30`). Set `CornerRadius` to `0` for sharp corners.
 
-`CornerRadius` (default `5`) rounds the bends between the line segments. On a `LineConnection` the bends only exist when `Spacing` is greater than 0. Set it to `0` for sharp corners. `CircuitConnection` and `StepConnection` derive from `LineConnection` and use it too.
+![Line connections with Spacing 0, and with the theme's Spacing 30 and rounded bends](images/connections-line.png)
+
+`CircuitConnection` and `StepConnection` derive from `LineConnection` and use `CornerRadius` too.
 
 ## Circuit connection
 
-A `CircuitConnection` is a line that breaks at an angle. Set the `Angle` dependency property (in degrees) to control where it breaks.
+A `CircuitConnection` is a line that breaks at an angle. `Angle` (in degrees, default `45`) is the slope of the slanted part, measured from the horizontal: a larger angle makes it steeper and the horizontal part longer.
 
-![image](https://user-images.githubusercontent.com/12727904/192115226-b0e515b4-5a21-46aa-956a-401f07b7d308.png)
+![Circuit connections with the default Angle 45 and with Angle 70](images/connections-circuit.png)
 
 ## Step connection
 
 A `StepConnection` is a wire made of horizontal and vertical segments between `Source` and `Target`. It has two additional parameters: `SourcePosition` and `TargetPosition`.
-
-![image](https://github.com/user-attachments/assets/c63d620e-af34-460e-ad9e-b2d9adb748bf)
 
 `SourcePosition` and `TargetPosition` are `ConnectorPosition` values (`Top`, `Left`, `Bottom`, `Right`) that tell on which side of its node each connector is. The defaults are `Right` (source) and `Left` (target).
 
@@ -279,6 +293,10 @@ How the wire is routed:
 - Opposite sides (for example `Right` → `Left`) bend twice, halfway between the two ends.
 - The same side (`Right` → `Right`) or perpendicular sides (`Right` → `Top`) bend once.
 - The bends are rounded with `CornerRadius` (set it to `0` for sharp corners).
+
+The corners where the straight parts at the ends (the `Spacing`) meet the route are not counted as bends:
+
+![StepConnection routes for opposite, same and perpendicular sides](images/connections-step-routing.png)
 
 The positions also set other properties, so you don't set these yourself (values you set are ignored):
 
@@ -300,7 +318,7 @@ A pending connection can be created from a connector and dropped on either an `I
 
 `Content` of a pending connection can be customized using the `ContentTemplate`. If `EnablePreview` is true, the `PreviewTarget` will be updated with the connector or item container under the mouse cursor or `null` if there's no such element.
 
-![image](https://user-images.githubusercontent.com/12727904/192115698-fbe29101-884f-4cec-9c25-e318701d30b1.png)
+![image](images/connections-pending-connection.png)
 
 The visibility of pending connections can be controlled using the `IsVisible` dependency property.
 
