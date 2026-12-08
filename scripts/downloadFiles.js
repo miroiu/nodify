@@ -51,11 +51,13 @@ async function* downloadFiles(excludedFiles = [], folder) {
  * @param {string[]?} excludedFiles - The files to exclude.
  */
 const generateDocs = async (excludedFiles = [], folder) => {
+  const outputDir = Path.resolve(
+    import.meta.dirname,
+    Path.join('../src/content/docs/wiki', folder || '')
+  );
+  await Fs.mkdir(outputDir, { recursive: true });
+
   for await (const file of downloadFiles(excludedFiles, folder)) {
-    const outputDir = Path.resolve(
-      import.meta.dirname,
-      Path.join('../src/content/docs/wiki', folder || '')
-    );
 
     const title = generatePageTitle(file.name);
 
