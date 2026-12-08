@@ -86,7 +86,52 @@ function generatePageTitle(title) {
     .replaceAll('-', ' ');
 }
 
+/**
+ * Downloads the images (png, gif, etc.) from the specified github folder into the content/docs/wiki folder,
+ * keeping the same relative paths so the markdown image links resolve.
+ *
+ * @param {string} folder - The folder path relative to the `docs` directory in the repository.
+ */
+const downloadImages = async folder => {
+  const res = await fetch(
+    'https://api.github.com/repos/miroiu/nodify/contents/docs' + folder,
+    { headers: { Accept: 'application/vnd.github.object+json' } }
+  );
+  if (!res.ok) {
+    throw new Error(`Failed to list ${folder}: ${res.status} ${res.statusText}`);
+  }
+
+  const directory = await res.json();
+  const outputDir = Path.resolve(
+    import.meta.dirname,
+    Path.join('../src/content/docs/wiki', folder)
+  );
+  await Fs.mkdir(outputDir, { recursive: true });
+
+  for (const entry of directory.entries) {
+    if (entry.type === 'dir') {
+      await downloadImages(`${folder}/${entry.name}`);
+      continue;
+    }
+
+    if (entry.type !== 'file' || !IMAGE_EXTENSIONS.test(entry.name)) {
+      continue;
+    }
+
+    const file = await fetch(entry.download_url);
+    if (!file.ok) {
+      throw new Error(`Failed to download ${entry.name}: ${file.status}`);
+    }
+
+    const data = Buffer.from(await file.arrayBuffer());
+    await Fs.writeFile(Path.join(outputDir, entry.name), data);
+  }
+};
+
+const IMAGE_EXTENSIONS = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
+
 async function main() {
+  await downloadImages('/images');
   await generateDocs(['_Sidebar.md', 'Documentation.md']);
   await generateDocs([], '/api');
 }
