@@ -106,7 +106,11 @@ All of these are static properties on `NodifyEditor`. See [Settings reference](S
 
 By default, focused elements use the standard WPF focus visual (`SystemParameters.FocusVisualStyleKey`), and focused connections are outlined with a dashed pen in the system text color (`SystemColors.ControlTextBrush`).
 
-Nodify also ships an **optional** dictionary, `Themes/FocusVisual.xaml`, with a dashed, rounded outline for all editor elements. It is not part of the built-in themes. Merge it **after** the theme:
+Nodify also ships an **optional** dictionary, `Themes/FocusVisual.xaml`, with a dashed, rounded outline for all editor elements. It is not part of the built-in themes.
+
+![A focused node with the standard WPF focus visual, and with the outline from FocusVisual.xaml](images/keyboard-focus-visuals.png)
+
+Merge it **after** the theme:
 
 ```xml
 <Application.Resources>

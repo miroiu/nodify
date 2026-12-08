@@ -248,6 +248,8 @@ Selecting items is done by holding the left mouse button and moving the mouse. W
 
 If real-time selection is enabled (`EnableRealtimeSelection`: true), the items will be selected and deselected while you resize the selection rectangle. Otherwise, the items contained in the `SelectedArea` will only be selected after the selection operation is finished.
 
+![A selection rectangle drawn over four nodes and shrunk again: the nodes inside show the selected border while the rectangle covers them, and the last node is left out on release](images/editor-selecting.gif)
+
 When an `ItemContainer` is selected, its `IsSelected` dependency property is set to `true`.
 
 Different behavior is used depending on the `ModifierKeys` held when starting a selection:
@@ -303,6 +305,8 @@ Default values:
 The Pushing Items feature allows users to interactively move items within the editor by performing a drag gesture.
 
 To initiate the push operation, hold `CTRL+SHIFT` and click with the **Left Mouse Button**. During the push items operation, the `IsPushingItems` dependency property is set to `true`, the `PushedAreaOrientation` dependency property is initialized with the direction the user is dragging, and the `PushedArea` dependency property updates in real time to reflect the interaction state.
+
+![Ctrl + Shift + drag between two columns of nodes: the pushed area grows and the nodes on the right move away](images/editor-pushing-items.gif)
 
 To cancel the push operation, press the `Escape` key or release `CTRL+SHIFT` and click the **Right Mouse Button**. You can configure the default keybindings by modifying the `EditorGestures.Mappings.Editor.PushItems` gesture. To prevent cancellation, set `NodifyEditor.AllowPushItemsCancellation` to `false`.
 
@@ -437,3 +441,5 @@ private void Editor_ItemsMoved(object sender, ItemsMovedEventArgs e)
 From bottom to top, the default template draws: connections, items, the pending connection, the selection rectangle, the pushed area, the [cutting line](CuttingLine-Overview) and the [decorators](Decorators-Overview).
 
 Set `DisplayConnectionsOnTop` to `true` to draw connections above the items instead (default: `false`).
+
+![Two connections passing a Comment node: behind it with DisplayConnectionsOnTop False, over it with True](images/editor-layers.png)

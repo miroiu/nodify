@@ -363,6 +363,8 @@ While a pending connection is dragged, the attached property `PendingConnection.
 </ControlTemplate.Triggers>
 ```
 
+![A pending connection dragged over empty space, then onto a connector: the end snaps to it, the connector fills and the preview names it](images/connections-hovered-target.gif)
+
 ### Hot keys
 
 While a pending connection is active, numbered badges (hot keys) can be shown on up to 9 connectors that are valid targets. Pressing the number completes the connection. This is mainly for [keyboard users](Keyboard-Navigation#creating-connections-with-the-keyboard), but can be enabled for the mouse too. Hot keys need a completion command (`NodifyEditor.ConnectionCompletedCommand` or `PendingConnection.CompletedCommand`), whose `CanExecute` decides which connectors are valid.

@@ -298,6 +298,8 @@ And bind the connections to the view and let them use our `ConnectorViewModel`'s
 
 If you start the application now, you'll see that there is a connection and if you drag the nodes around, it will follow them.
 
+![The Welcome node's Out connector connected to the In connector of the To Nodify node](images/getting-started-minimal-example.png)
+
 Now let's add the `IsConnected` property to the `ConnectorViewModel` so we can set it whenever it is truly connected or not. And update the `ConnectionViewModel` to connect them automatically on construction.
 
 ```csharp
@@ -355,6 +357,27 @@ IsConnected="{Binding IsConnected}"
 ### Materializing pending connections
 
 The [PendingConnection](Connections-Overview#pending-connection) starts from a `Source` and will be completed when dropped on a `Target`. The source is _always_ a connector, and the target can be a [Connector](Connectors-Overview), an [ItemContainer](ItemContainer-Overview) or `null` otherwise. We will only care about other connectors for now. When the connection starts, the `StartedCommand` is executed which receives the `Source` as the parameter. When the connection completes, the `CompletedCommand` is executed which receives the `Target` as the parameter.
+
+The code below follows this flow:
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Connector as Source connector
+    participant Pending as PendingConnection
+    participant PendingVM as PendingConnectionViewModel
+    participant EditorVM as EditorViewModel
+    participant Editor as NodifyEditor
+    User->>Connector: Press and drag
+    Connector->>Pending: Starts the pending connection
+    Pending->>PendingVM: StartedCommand(Source)
+    User->>Pending: Drop on a connector
+    Pending->>PendingVM: CompletedCommand(Target)
+    PendingVM->>EditorVM: Connect(source, target)
+    EditorVM->>EditorVM: Connections.Add(new ConnectionViewModel)
+    EditorVM-->>Editor: Connections collection changed
+    Editor->>Editor: Draws the connection with the ConnectionTemplate
+```
 
 To create the commands we need an implementation of `ICommand`. This page uses the following generic one (any MVVM library has a similar class):
 

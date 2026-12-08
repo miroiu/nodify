@@ -26,6 +26,18 @@ The `InputProcessor` holds a list of `IInputHandler`s and passes each event to t
 - a handler gets the event only if it is not handled yet, or if its `ProcessHandledEvents` is `true`;
 - after the event, `RequiresInputCapture` is `true` if any handler needs the mouse capture to stay (for example during a [toggled interaction](Settings-Reference#toggled-interactions)). The controls use it to decide when to release the mouse capture.
 
+```mermaid
+flowchart TD
+    Event["Mouse or keyboard event on the control"] --> Next{"Next handler, in order"}
+    Next --> Skip{"Event already handled and<br/>ProcessHandledEvents is false?"}
+    Skip -- yes --> Next
+    Skip -- no --> Handle["HandleEvent(e)"]
+    Handle --> Next
+    Next -- "no handlers left" --> Capture{"Any handler's<br/>RequiresInputCapture is true?"}
+    Capture -- yes --> Keep["The control keeps the mouse capture"]
+    Capture -- no --> Release["The control releases the mouse capture<br/>if no mouse button is pressed"]
+```
+
 ```csharp
 public interface IInputHandler
 {
@@ -236,6 +248,15 @@ InputProcessor.Shared<Connector>.ReplaceHandlerFactory<ConnectorState.Connecting
 `InputElementStateStack<TElement>` is a handler that holds a stack of states. Only the state on top gets the events. States move between each other with `PushState` and `PopState`; `Enter(from)` and `Exit()` are called on the way. The first state is never popped, and all the pushed states are popped when the element loses the mouse capture.
 
 Use it when one interaction leads to another. The `ItemContainer` uses it: its selecting state pushes a dragging state when the mouse moves far enough.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Selecting: pushed in the constructor
+    Selecting --> Dragging: PushState, when the mouse moves far enough with the drag gesture
+    Dragging --> Selecting: PopState, when the drag ends or is canceled
+    Dragging --> Selecting: lost mouse capture (all pushed states are popped)
+```
 
 | Type | Description |
 | --- | --- |

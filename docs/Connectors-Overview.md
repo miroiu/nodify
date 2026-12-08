@@ -45,6 +45,8 @@ The anchor is the center of the template part named `PART_Connector`, or of the 
 
 ALT+Click on a connector, or pressing `Delete` while the connector has keyboard focus, fires the `DisconnectCommand` (the parameter is the connector's `DataContext`). The gesture can be changed with `EditorGestures.Mappings.Connector.Disconnect`.
 
+![Alt + click on an output connector removes both of its connections](images/connectors-disconnecting.gif)
+
 You can also handle it for all connectors at once with `NodifyEditor.DisconnectConnectorCommand`. The editor command runs first. If it executes, the connector's `DisconnectCommand` is not called. Both commands are skipped if a handler of the `Disconnect` routed event sets `Handled`.
 
 Nothing happens if `IsConnected` is `false` or a pending connection is being dragged from the connector.

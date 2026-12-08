@@ -19,6 +19,8 @@ The `Minimap` is an `ItemsControl`: bind its `ItemsSource` to the same items as 
 
 The control also displays a viewport rectangle that represents the visible area in the editor and requires the `ViewportLocation` and `ViewportSize` properties to be set.
 
+![An editor with a minimap in a side panel: the minimap shows all the nodes, and the rectangle marks the part visible in the editor](images/minimap-setting-up.png)
+
 ```xml
 <nodify:Minimap
     ItemsSource="{Binding ItemsSource, ElementName=Editor}"
@@ -54,6 +56,8 @@ The minimap draws each item with the `ItemTemplate` (or `ItemTemplateSelector`) 
 Panning is done by holding click and dragging and can be disabled by setting the `IsReadOnly` property to `true`. The `ViewportLocation` is updated during panning, therefore it must be a two-way binding (binds two ways by default).
 
 Clicking a point centers the viewport on it, and dragging keeps the viewport centered under the mouse.
+
+![Clicking the minimap moves the editor's view there; dragging on the minimap pans the editor](images/minimap-panning.gif)
 
 - The panning gesture can be configured by setting `EditorGestures.Mappings.Minimap.DragViewport` to the desired gesture.
 - Panning can be canceled with a right-click or `Escape` (`EditorGestures.Mappings.Minimap.CancelAction`), which moves the viewport back. This works only if `Minimap.AllowPanningCancellation` is `true` (the default); otherwise canceling ends the panning where it is.

@@ -111,7 +111,7 @@ While the user draws a selection rectangle with `EnableRealtimeSelection` turned
 | `true` | The container will be selected |
 | `false` | The container will not be selected |
 
-When the selection ends, the editor applies the preview to `IsSelected` and resets `IsPreviewingSelection` to `null`. The built-in style draws the selected border when `IsPreviewingSelection` is `true`, or when `IsSelected` is `true` and `IsPreviewingSelection` is `null`. Use the same rule in your own triggers.
+When the selection ends, the editor applies the preview to `IsSelected` and resets `IsPreviewingSelection` to `null`. The built-in style draws the selected border when `IsPreviewingSelection` is `true`, or when `IsSelected` is `true` and `IsPreviewingSelection` is `null`. Use the same rule in your own triggers. The animation in the editor's [Selecting](Editor-Overview#selecting) section shows the preview.
 
 ### Selection API
 
@@ -161,6 +161,8 @@ For area selection, override `IsSelectableInArea` as well.
 ## Moving and dragging
 
 Hold the left mouse button on a container and move the mouse to drag it. If the container was not selected, it is selected first (using the modifier keys, as when clicking; Alt-dragging an item replaces the selection). Then all the selected containers are dragged together. A container is dragged only if `IsDraggable` is `true`.
+
+![Two selected nodes dragged together; a second drag canceled with Escape moves them back](images/itemcontainer-dragging.gif)
 
 > [!NOTE]
 > Containers can be moved from code by setting (or binding) `Location`.

@@ -151,6 +151,8 @@ A `GroupingNode` can be resized, and it moves the nodes inside it when it is dra
 
 Hold the `EditorGestures.Mappings.GroupingNode.SwitchMovementMode` modifier key (`Shift` by default) to move it without the nodes inside.
 
+![Grouping Node](images/nodes-grouping-node.gif)
+
 ```xml
 <nodify:NodifyEditor>
     <nodify:NodifyEditor.ItemsSource>
@@ -204,8 +206,6 @@ Selecting the group by its header also selects the nodes inside it, so they move
     </nodify:GroupingNode.ResizeThumbTemplate>
 </nodify:GroupingNode>
 ```
-
-![Grouping Node](images/nodes-grouping-node.gif)
 
 ## KnotNode
 
