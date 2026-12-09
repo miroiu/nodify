@@ -74,7 +74,7 @@ namespace Nodify.Interactivity
         private static bool TryFocus(UIElement element)
         {
             var source = PresentationSource.FromVisual(element);
-            return source is { IsDisposed: false } && element.Focus();
+            return source is { IsDisposed: false } && source == Keyboard.PrimaryDevice.ActiveSource && element.Focus();
         }
     }
 }
