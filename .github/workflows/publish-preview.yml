@@ -1,0 +1,86 @@
+name: Publish preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Which part of the latest stable version the preview increments"
+        required: true
+        default: minor
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+# Two runs at once would pick the same preview number
+concurrency:
+  group: publish-preview
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Determine the next preview version
+        id: next
+        shell: pwsh
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          $tags = git ls-remote --tags --refs origin | ForEach-Object { ($_ -split '\s+')[1] -replace '^refs/tags/', '' }
+
+          $stable = $tags |
+            Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } |
+            ForEach-Object { [version]$_.Substring(1) } |
+            Sort-Object -Descending |
+            Select-Object -First 1
+
+          if (-not $stable) {
+            Write-Error 'No stable version tag (vX.Y.Z) was found to base the preview on.'
+            exit 1
+          }
+
+          $base = switch ($env:BUMP) {
+            'major' { "$($stable.Major + 1).0.0" }
+            'minor' { "$($stable.Major).$($stable.Minor + 1).0" }
+            'patch' { "$($stable.Major).$($stable.Minor).$($stable.Build + 1)" }
+          }
+
+          $pattern = "^v$([regex]::Escape($base))-preview\.(\d+)$"
+          $last = $tags | ForEach-Object { if ($_ -match $pattern) { [int]$Matches[1] } } | Sort-Object -Descending | Select-Object -First 1
+          $number = if ($last) { $last + 1 } else { 1 }
+
+          $version = "$base-preview.$number"
+          Write-Host "Latest stable version is $stable, publishing $version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+  publish:
+    needs: version
+    uses: ./.github/workflows/publish-package.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    secrets:
+      NUGET_KEY: ${{ secrets.NUGET_KEY }}
+
+  tag:
+    needs: [version, publish]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag the published commit
+        shell: pwsh
+        env:
+          TAG: v${{ needs.version.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a $env:TAG -m "Preview $env:TAG"
+          git push origin $env:TAG

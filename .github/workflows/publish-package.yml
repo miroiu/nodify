@@ -1,10 +1,21 @@
 name: Publish package
 
+# Stable releases are published by pushing a vX.Y.Z tag.
+# Previews are published only through the Publish preview workflow, which calls this one.
 on:
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: "Package version to publish"
+        required: true
+        type: string
+    secrets:
+      NUGET_KEY:
+        required: true
   push:
     tags:
       - "v*.*.*"
+      - "!v*-*"
 
 jobs:
   publish:
@@ -16,9 +27,34 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "9.0.x"
+      - name: Determine package version and release notes
+        id: version
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          # Called by Publish preview: the version is passed in. Otherwise: taken from the pushed tag.
+          $version = "$env:INPUT_VERSION".Trim()
+          if (-not $version) {
+            $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          }
+
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            Write-Error "'$version' is not a valid package version (expected e.g. 7.4.0 or 7.4.0-preview.1)."
+            exit 1
+          }
+
+          $notesFile = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          ./build/Get-ReleaseNotes.ps1 -Version $version -OutFile $notesFile
+
+          Write-Host "Publishing version $version with these release notes:"
+          Get-Content $notesFile
+
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "notes=$notesFile" >> $env:GITHUB_OUTPUT
       - name: Install dependencies
         run: dotnet restore
       - name: Build
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build --configuration Release --no-restore "-p:Version=${{ steps.version.outputs.version }}" "-p:ReleaseNotesFile=${{ steps.version.outputs.notes }}"
       - name: Publish the package
         run: dotnet nuget push "*/bin/Release/*.nupkg" -k ${{ secrets.NUGET_KEY }} -s https://api.nuget.org/v3/index.json
