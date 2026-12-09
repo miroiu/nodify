@@ -17,21 +17,13 @@
     <RepositoryUrl>https://github.com/miroiu/nodify</RepositoryUrl>
     <PackageTags>wpf mvvm node network node-editor graph controls</PackageTags>
     <Version>7.3.0</Version>
-    <PackageReleaseNotes>
-      > - Breaking Changes:
-      > 	- Renamed BeginGesture to DragGesture in DragState
-      > 	- DragState uses virtual properties to retrieve the required gestures instead of constructor arguments
-      > - Features:
-      > 	- Added InputGestures dependency property to NodifyEditor and Minimap to specify which gestures mappings to use
-      > 	- Added ActualGestures to Minimap, NodifyEditor and its elements
-      > 	- Added ContentPadding dependency property to Node to allow adjusting the spacing between input and output panels
-      > 	- Added IsContentHitTestVisible dependency property to GroupingNode to allow selecting nodes and connections behind it when clicking on its content area
-      > 	- Added ResizeThumbTemplate dependency property to GroupingNode to allow customizing the resize thumb
-      > - Bugfixes:
-      >	  - Fixed StepConnection applying SourceOffset in the wrong direction in some cases
-    </PackageReleaseNotes>
+    <PackageReleaseNotes>See https://github.com/miroiu/nodify/blob/master/CHANGELOG.md</PackageReleaseNotes>
     <AssemblyOriginatorKeyFile>..\build\Nodify.snk</AssemblyOriginatorKeyFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <!-- The publish workflow passes the version's section of CHANGELOG.md, extracted by build/Get-ReleaseNotes.ps1 -->
+  <PropertyGroup Condition="'$(ReleaseNotesFile)' != ''">
+    <PackageReleaseNotes>$([System.IO.File]::ReadAllText('$(ReleaseNotesFile)'))</PackageReleaseNotes>
   </PropertyGroup>
   <PropertyGroup Condition="'$(TargetFramework)'=='net472' OR '$(TargetFramework)'=='net48'">
     <LangVersion>8.0</LangVersion>
