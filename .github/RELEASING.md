@@ -7,7 +7,10 @@ There is one way to publish each kind of release:
 - **Previews:** run the [Publish preview](workflows/publish-preview.yml) workflow by hand. It picks the version and creates the tag.
 - **Stable releases:** push a `vX.Y.Z` tag. This runs the [Publish package](workflows/publish-package.yml) workflow, which publishes the version named by the tag.
 
-Publish preview calls Publish package to do the publishing. Publish package builds the solution in Release and pushes the package to nuget.org. It needs the `NUGET_KEY` repository secret to be a valid nuget.org API key with push access to `Nodify`.
+Publish preview calls Publish package to do the publishing. Publish package builds the solution in Release and pushes the package to nuget.org using [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing). This needs:
+
+- The `NUGET_USER` repository secret: the nuget.org profile name (not the email address) of an account with push access to `Nodify`.
+- A trusted publishing policy on nuget.org (**your username → Trusted Publishing**) for this repository. Add one for `publish-package.yml` and one for `publish-preview.yml`, so that both stable releases and previews are covered. Leave **Environment** empty.
 
 ## Release notes
 
@@ -71,4 +74,4 @@ A stable tag of the form `vX.0.0` also runs the [Create release branch](workflow
   - **Preview:** run Publish preview again. A failed preview run doesn't create a tag, so the next run reuses the same number.
   - **Stable:** move the tag to the new commit (`git tag -f -a v7.4.0 -m "Release v7.4.0"`, then `git push -f origin v7.4.0`). Pushing the moved tag runs the workflow again.
 - **The version already exists on nuget.org:** the package is already published, and nuget.org can't replace it. Publish a new version instead. To hide a broken version from search, unlist it on nuget.org.
-- **Authentication error:** the `NUGET_KEY` secret has expired or lacks push access. Create a new API key on nuget.org and update the secret.
+- **Authentication error:** check that the `NUGET_USER` secret holds the nuget.org profile name, and that the trusted publishing policy on nuget.org is active and names this repository and the workflow file that ran. A policy that has never been used can become inactive after 7 days. Reactivate it on nuget.org, then re-run the workflow.

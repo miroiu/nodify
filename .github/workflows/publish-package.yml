@@ -10,7 +10,7 @@ on:
         required: true
         type: string
     secrets:
-      NUGET_KEY:
+      NUGET_USER:
         required: true
   push:
     tags:
@@ -20,6 +20,9 @@ on:
 jobs:
   publish:
     runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write # lets NuGet/login exchange a GitHub OIDC token for a short-lived API key
 
     steps:
       - uses: actions/checkout@v4
@@ -56,5 +59,11 @@ jobs:
         run: dotnet restore
       - name: Build
         run: dotnet build --configuration Release --no-restore "-p:Version=${{ steps.version.outputs.version }}" "-p:ReleaseNotesFile=${{ steps.version.outputs.notes }}"
+      # The temporary API key expires after one hour, so request it right before pushing
+      - name: NuGet login
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
       - name: Publish the package
-        run: dotnet nuget push "*/bin/Release/*.nupkg" -k ${{ secrets.NUGET_KEY }} -s https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "*/bin/Release/*.nupkg" -k ${{ steps.login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json

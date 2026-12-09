@@ -62,10 +62,14 @@ jobs:
   publish:
     needs: version
     uses: ./.github/workflows/publish-package.yml
+    # A called workflow can only use the permissions its caller grants
+    permissions:
+      contents: read
+      id-token: write
     with:
       version: ${{ needs.version.outputs.version }}
     secrets:
-      NUGET_KEY: ${{ secrets.NUGET_KEY }}
+      NUGET_USER: ${{ secrets.NUGET_USER }}
 
   tag:
     needs: [version, publish]
