@@ -74,4 +74,4 @@ A stable tag of the form `vX.0.0` also runs the [Create release branch](workflow
   - **Preview:** run Publish preview again. A failed preview run doesn't create a tag, so the next run reuses the same number.
   - **Stable:** move the tag to the new commit (`git tag -f -a v7.4.0 -m "Release v7.4.0"`, then `git push -f origin v7.4.0`). Pushing the moved tag runs the workflow again.
 - **The version already exists on nuget.org:** the package is already published, and nuget.org can't replace it. Publish a new version instead. To hide a broken version from search, unlist it on nuget.org.
-- **Authentication error:** check that the `NUGET_USER` secret holds the nuget.org profile name, and that the trusted publishing policy on nuget.org is active and names this repository and the workflow file that ran. A policy that has never been used can become inactive after 7 days. Reactivate it on nuget.org, then re-run the workflow.
+- **Authentication error:** check that the `NUGET_USER` secret holds the nuget.org profile name, and that the trusted publishing policy on nuget.org is active and names this repository and the workflow file that ran.
